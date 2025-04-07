@@ -1,0 +1,256 @@
+import { request } from "express";
+import userModel from "../models/userModel.js";
+// import jwt from "jsonwebtoken";
+import argon2 from "argon2";
+
+import { generateToken, verifyToken } from "../utils/jwtUtils.js";
+
+const generateOTP = () => {
+  return Math.floor(1000 + Math.random() * 9000).toString();
+};
+
+const createUser = async (userData) => {
+  try {
+    // Check if email or mobile already exists using one DB query
+    const existingUser = await userModel.findOne({
+      $or: [{ email: userData.email }, { mobile: userData.mobile }],
+    });
+
+    if (existingUser) {
+      const emailExists = existingUser.email === userData.email;
+      const mobileExists = existingUser.mobile === userData.mobile;
+
+      if (emailExists && mobileExists) {
+        return { message: "Email and Mobile already exist", status: 409 };
+      } else if (emailExists) {
+        return { message: "Email already exists", status: 409 };
+      } else if (mobileExists) {
+        return { message: "Mobile already exists", status: 409 };
+      }
+    }
+
+    // Hash the password securely
+    const hashedPassword = await argon2.hash(userData.password);
+    const Newotp = generateOTP();
+    // Create and save the new user
+    const newUser = new userModel({
+      ...userData,
+      otp: Newotp,
+      password: hashedPassword,
+    });
+
+    const result = await newUser.save();
+
+    return {
+      message: "Registered Successfully",
+      status: 201,
+      result,
+    };
+  } catch (error) {
+    console.error("Error creating user:", error);
+    return {
+      message: "Internal Server Error",
+      status: 500,
+      error: error.message,
+    };
+  }
+};
+// const validateUser = async (email, password) => {
+//   const user = await userModel.findOne({ email });
+
+//   if (!user) {
+//     return { message: "User not found", status: 401 };
+//   }
+
+//   const isPasswordCorrect = await argon2.verify(user.password, password);
+
+//   if (!isPasswordCorrect) {
+//     return { message: "Incorrect password", status: 401 };
+//   }
+
+//   const jwtToken = generateToken(user);
+
+//   return { jwtToken, status: 200 };
+// };
+
+const validateUser = async (email, password) => {
+  const user = await userModel.findOne({ email });
+
+  if (!user) {
+    return { message: "User Not Found", status: 401 };
+  }
+
+  // Check if user is inactive
+  if (user.status !== "1") {
+    return {
+      message: "Your account is inactive. Please contact support.",
+      status: 403,
+    };
+  }
+
+  // Check password
+  const isPasswordCorrect = await argon2.verify(user.password, password);
+  if (!isPasswordCorrect) {
+    return { message: "Password Not Match", status: 401 };
+  }
+
+  const jwtToken = generateToken(user);
+  return { jwtToken, status: 200 };
+};
+
+const userlist = async (request) => {
+  let query = {};
+  if (request?.params?.email) {
+    query.email = request.params.email;
+  } else if (request?.params?.id) {
+    query.id = request.params.id;
+  }
+  if (request?.query?.createdBy) {
+    const createdBy = Array.isArray(request.query.createdBy)
+      ? request.query.createdBy
+      : [request.query.createdBy];
+    query.createdBy = { $in: createdBy };
+  }
+  let userDetails = await userModel.find(query, {
+    permissions: 1,
+    username: 1,
+    email: 1,
+    role: 1,
+  });
+  return userDetails;
+};
+
+const fetchUsers = async (id) => {
+  if (id) {
+    const user = await userModel.findById(id);
+    return user || null;
+  }
+
+  const users = await userModel.find();
+  return users.length > 0 ? users : null;
+};
+const grtProfile = async (data) => {
+  let jwtToken;
+  if (data !== undefined) {
+    jwtToken = data.split(" ")[1];
+  }
+  const decoded = jwt.verify(jwtToken, "MY_SECRET_TOKEN");
+  const username = decoded;
+  return username;
+};
+const userUpdate = async (id, data) => {
+  try {
+    // 1. Fetch current user
+    const existingUser = await userModel.findById(id);
+    if (!existingUser) {
+      throw new Error("User not found");
+    }
+
+    // 2. Check if email is changing and exists in another user
+    if (data.email && data.email !== existingUser.email) {
+      const emailExists = await userModel.findOne({
+        email: data.email,
+        _id: { $ne: id },
+      });
+
+      if (emailExists) {
+        throw new Error("Email already exists");
+      }
+    }
+
+    // 3. Check if mobile is changing and exists in another user
+    if (data.mobile && data.mobile !== existingUser.mobile) {
+      const mobileExists = await userModel.findOne({
+        mobile: data.mobile,
+        _id: { $ne: id },
+      });
+
+      if (mobileExists) {
+        throw new Error("Mobile number already exists");
+      }
+    }
+
+    // 4. Handle password logic
+    if (data.password) {
+      const isPasswordDifferent = !(await argon2
+        .verify(existingUser.password, data.password)
+        .catch(() => true));
+
+      if (isPasswordDifferent) {
+        data.password = await argon2.hash(data.password);
+      } else {
+        data.password = existingUser.password;
+      }
+    } else {
+      data.password = existingUser.password;
+    }
+
+    // 5. Update the user
+    const result = await userModel.updateOne(
+      { _id: id },
+      {
+        $set: {
+          ...data,
+          updatedAt: new Date(),
+        },
+      }
+    );
+
+    if (result.matchedCount === 0) {
+      throw new Error("User not found");
+    }
+
+    return { message: "User updated successfully", status: 200 };
+  } catch (error) {
+    throw new Error(error.message || "Failed to update user");
+  }
+};
+
+const userDelete = async (id) => {
+  try {
+    const result = await userModel.deleteOne({ _id: id });
+
+    if (result.deletedCount === 0) {
+      //   throw new Error("User not found");
+      return { message: "User not found" };
+    }
+
+    return { message: "User deleted successfully" };
+  } catch (error) {
+    throw new Error("Failed to delete user");
+  }
+};
+
+const optvalidation = async (email, otp) => {
+  try {
+    const user = await userModel.findOne({ email });
+    if (!user) {
+      return { message: "User not found", status: 404 };
+    }
+    if (user.otp !== otp) {
+      return { message: "Invalid OTP", status: 401 };
+    } else {
+      // Update the user's status to "active" or whatever is appropriate
+      await userModel.updateOne({ email }, { $set: { status: "1" } });
+    }
+    return { message: "OTP verified", status: 200 };
+  } catch (error) {
+    console.error("Error validating OTP:", error);
+    return {
+      message: "Internal Server Error",
+      status: 500,
+      error: error.message,
+    };
+  }
+};
+
+export {
+  createUser,
+  validateUser,
+  userlist,
+  grtProfile,
+  userUpdate,
+  userDelete,
+  fetchUsers,
+  optvalidation,
+};
