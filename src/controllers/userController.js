@@ -2,7 +2,6 @@
 import {
   createUser,
   validateUser,
-  userlist,
   userUpdate,
   userDelete,
   fetchUsers,

@@ -3,11 +3,58 @@ import userModel from "../models/userModel.js";
 // import jwt from "jsonwebtoken";
 import argon2 from "argon2";
 
-import { generateToken, verifyToken } from "../utils/jwtUtils.js";
+import { generateToken, sendOTPEmail } from "../utils/jwtUtils.js";
 
 const generateOTP = () => {
   return Math.floor(1000 + Math.random() * 9000).toString();
 };
+
+// const createUser = async (userData) => {
+//   try {
+//     // Check if email or mobile already exists using one DB query
+//     const existingUser = await userModel.findOne({
+//       $or: [{ email: userData.email }, { mobile: userData.mobile }],
+//     });
+
+//     if (existingUser) {
+//       const emailExists = existingUser.email === userData.email;
+//       const mobileExists = existingUser.mobile === userData.mobile;
+
+//       if (emailExists && mobileExists) {
+//         return { message: "Email and Mobile already exist", status: 409 };
+//       } else if (emailExists) {
+//         return { message: "Email already exists", status: 409 };
+//       } else if (mobileExists) {
+//         return { message: "Mobile already exists", status: 409 };
+//       }
+//     }
+
+//     // Hash the password securely
+//     const hashedPassword = await argon2.hash(userData.password);
+//     const Newotp = generateOTP();
+//     // Create and save the new user
+//     const newUser = new userModel({
+//       ...userData,
+//       otp: Newotp,
+//       password: hashedPassword,
+//     });
+
+//     const result = await newUser.save();
+
+//     return {
+//       message: "Registered Successfully",
+//       status: 201,
+//       result,
+//     };
+//   } catch (error) {
+//     console.error("Error creating user:", error);
+//     return {
+//       message: "Internal Server Error",
+//       status: 500,
+//       error: error.message,
+//     };
+//   }
+// };
 
 const createUser = async (userData) => {
   try {
@@ -32,6 +79,10 @@ const createUser = async (userData) => {
     // Hash the password securely
     const hashedPassword = await argon2.hash(userData.password);
     const Newotp = generateOTP();
+
+    // Send OTP to email
+    await sendOTPEmail(userData.email, Newotp);
+
     // Create and save the new user
     const newUser = new userModel({
       ...userData,
@@ -42,7 +93,7 @@ const createUser = async (userData) => {
     const result = await newUser.save();
 
     return {
-      message: "Registered Successfully",
+      message: "Registered Successfully. OTP sent to email.",
       status: 201,
       result,
     };
@@ -55,23 +106,6 @@ const createUser = async (userData) => {
     };
   }
 };
-// const validateUser = async (email, password) => {
-//   const user = await userModel.findOne({ email });
-
-//   if (!user) {
-//     return { message: "User not found", status: 401 };
-//   }
-
-//   const isPasswordCorrect = await argon2.verify(user.password, password);
-
-//   if (!isPasswordCorrect) {
-//     return { message: "Incorrect password", status: 401 };
-//   }
-
-//   const jwtToken = generateToken(user);
-
-//   return { jwtToken, status: 200 };
-// };
 
 const validateUser = async (email, password) => {
   const user = await userModel.findOne({ email });
@@ -122,13 +156,14 @@ const userlist = async (request) => {
 
 const fetchUsers = async (id) => {
   if (id) {
-    const user = await userModel.findById(id);
+    const user = await userModel.findById(id).select("-password -otp");
     return user || null;
   }
 
-  const users = await userModel.find();
+  const users = await userModel.find().select("-password -otp");
   return users.length > 0 ? users : null;
 };
+
 const grtProfile = async (data) => {
   let jwtToken;
   if (data !== undefined) {

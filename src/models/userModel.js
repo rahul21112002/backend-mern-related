@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const UsersSchema = new mongoose.Schema({
   name: { type: String, required: true },
-  email: { type: String, required: true, unique: true},
+  email: { type: String, required: true, unique: true },
   mobile: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   userType: { type: String, required: true },
@@ -24,6 +24,11 @@ const UsersSchema = new mongoose.Schema({
       view: { type: Number, required: false },
       update: { type: Number, required: false },
       delete: { type: Number, required: false },
+    },
+    metadata: {
+      title: { type: String, required: false },
+      description: { type: String, required: false },
+      keywords: [{ type: String, required: false }],
     },
   },
 });

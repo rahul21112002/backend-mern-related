@@ -1,4 +1,7 @@
 import jwt from "jsonwebtoken";
+import nodemailer from "nodemailer";
+import dotenv from "dotenv";
+dotenv.config();
 
 // Use an environment variable OR fallback to a default value
 const SECRET_KEY = process.env.JWT_SECRET || "MY_SECRET_KEY";
@@ -19,4 +22,23 @@ export const verifyToken = (token) => {
   } catch (err) {
     return null;
   }
+};
+
+ const transporter = nodemailer.createTransport({
+  service: "gmail", // or your preferred provider
+  auth: {
+    user: process.env.EMAIL, // replace with your email
+    pass: process.env.EMAIL_PASSWORD, // use app-specific password
+  },
+});
+
+export const sendOTPEmail = async (to, otp) => {
+  const mailOptions = {
+    from: process.env.EMAIL,
+    to,
+    subject: "Your OTP for Ondesi Registration",
+    text: `Your OTP code is: ${otp}`,
+  };
+
+  await transporter.sendMail(mailOptions);
 };
