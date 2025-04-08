@@ -30,6 +30,11 @@ app.use(stateRouter)
 app.use(districtRouter)
 
 
+app.use("/api/posts", PostRoutes);
+app.use("/api/category", categoryRoutes);
+app.use("/api/subcategory", subcategoryRoutes);
+
+
 app.listen(5000, () => {
   console.log(`Server started at http://localhost:5000`);
 });
