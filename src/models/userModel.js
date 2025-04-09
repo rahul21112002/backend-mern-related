@@ -25,11 +25,11 @@ const UsersSchema = new mongoose.Schema({
       update: { type: Number, required: false },
       delete: { type: Number, required: false },
     },
-    metadata: {
-      title: { type: String, required: false },
-      description: { type: String, required: false },
-      keywords: [{ type: String, required: false }],
-    },
+  },
+  metadata: {
+    title: { type: String, required: false },
+    description: { type: String, required: false },
+    keywords: [{ type: String, required: false }],
   },
 });
 

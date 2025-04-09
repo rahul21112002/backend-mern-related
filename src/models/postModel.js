@@ -33,6 +33,11 @@ const PostSchema = new mongoose.Schema({
       ref: "state_table",
       required: true,
     },
+    country: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "country_table",
+      required: true,
+    },
   },
 
   media: [{ type: String, required: true }], // array of file URLs
@@ -42,7 +47,7 @@ const PostSchema = new mongoose.Schema({
     ref: "package_table",
     required: true,
   },
-  packageType: { type: String, required: true },  // "standard", "featured", etc.
+  packageType: { type: String, required: true }, // "standard", "featured", etc.
 
   duration: { type: Number, required: true },
   startDate: { type: Date, required: true },
@@ -72,6 +77,11 @@ const PostSchema = new mongoose.Schema({
     of: mongoose.Schema.Types.Mixed,
     default: {},
     required: true,
+  },
+  metadata: {
+    title: { type: String, required: false },
+    description: { type: String, required: false },
+    keywords: [{ type: String, required: false }],
   },
 });
 

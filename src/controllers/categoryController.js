@@ -11,6 +11,9 @@ export const createCategoryController = async (req, res) => {
     const category = await createCategory(req.body);
     res.status(201).json(category);
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ error: "Category name must be unique" });
+    }
     res.status(500).json({ error: err.message });
   }
 };
@@ -42,6 +45,9 @@ export const updateCategoryController = async (req, res) => {
       return res.status(404).json({ message: "Category not found" });
     res.status(200).json({ message: "Category updated successfully" });
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ error: "Category name must be unique" });
+    }
     res.status(500).json({ error: err.message });
   }
 };
