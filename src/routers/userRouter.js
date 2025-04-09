@@ -7,16 +7,15 @@ import {
   getAllUsers,
   validateOTP,
 } from "../controllers/userController.js";
+import authMiddleware from "../middleware/auth.js";
 
 const userRouter = express.Router();
 
-userRouter.post("/register", registerUser);
-userRouter.post("/login", loginUser);
-// userRouter.get('/users/:email?/:createdBy?',GetUser)
-// userRouter.get('/getuser/:id',GetUser)
-userRouter.put("/updateuser/:id", UpdateUser);
-userRouter.delete("/deleteuser/:id", DeleteUser);
-userRouter.get("/getusers/:id?", getAllUsers);
-userRouter.post("/validateOTP", validateOTP);
+userRouter.post("/register", authMiddleware, registerUser);
+userRouter.post("/login", authMiddleware, loginUser);
+userRouter.put("/updateuser/:id", authMiddleware, UpdateUser);
+userRouter.delete("/deleteuser/:id", authMiddleware, DeleteUser);
+userRouter.get("/getusers/:id?", authMiddleware, getAllUsers);
+userRouter.post("/validateOTP", authMiddleware, validateOTP);
 
 export default userRouter;

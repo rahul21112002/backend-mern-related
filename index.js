@@ -20,8 +20,8 @@ app.use(cors());
 
 DBconnection()
 
-app.use(userRouter)
-app.use(productRouter)
+app.use("/api/users", userRouter)
+// app.use(productRouter)
 app.use(package_featuresRouter)
 app.use('/images', express.static('public/images'));
 app.use(packageRouter)

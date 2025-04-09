@@ -11,6 +11,6 @@ const StateSchema = new mongoose.Schema({
 
 
 
-const stateModel = mongoose.model("state", StateSchema);
+const stateModel = mongoose.model("state_table", StateSchema);
 
 export default stateModel;

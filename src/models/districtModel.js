@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const DistrictSchema = new mongoose.Schema({
     name: { type: String, required: true },
-    stateId: { type: mongoose.Schema.Types.ObjectId, ref: "state" },
+    stateId: { type: mongoose.Schema.Types.ObjectId, ref: "state_table" },
 
 },
     {

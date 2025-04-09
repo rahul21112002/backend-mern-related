@@ -32,7 +32,7 @@ const packageSchema = new mongoose.Schema(
     }
 );
 
-const PackageSchemaModel = mongoose.model("Packages", packageSchema);
+const PackageSchemaModel = mongoose.model("package_table", packageSchema);
 
 export default PackageSchemaModel;
 

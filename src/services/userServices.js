@@ -1,4 +1,3 @@
-import { request } from "express";
 import userModel from "../models/userModel.js";
 // import jwt from "jsonwebtoken";
 import argon2 from "argon2";

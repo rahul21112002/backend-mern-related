@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 // Use an environment variable OR fallback to a default value
-const SECRET_KEY = process.env.JWT_SECRET || "MY_SECRET_KEY";
+const SECRET_KEY = process.env.JWT_SECRET;
 
 export const generateToken = (user) => {
   const payload = {
@@ -13,7 +13,7 @@ export const generateToken = (user) => {
     email: user.email,
     roles: user.roles,
   };
-  return jwt.sign(payload, SECRET_KEY, { expiresIn: "1h" });
+  return jwt.sign(payload, SECRET_KEY, { expiresIn: "1m" });
 };
 
 export const verifyToken = (token) => {
