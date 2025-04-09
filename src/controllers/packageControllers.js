@@ -14,6 +14,12 @@ const postPackage = async (request, response) => {
 const fetchPackage = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res
+                .status(400)
+                .json({ message: "Invalid package ID format" });
+        }
+
 
         const result = await getPackage(id);
 
@@ -40,6 +46,12 @@ const fetchPackage = async (req, res) => {
 const updatePackage = async (request, response) => {
     try {
         const { id } = request.params;
+        if (id && !mongoose.Types.ObjectId.isValid(id)) {
+            return response
+                .status(400)
+                .json({ message: "Invalid package ID format" });
+        }
+
         const result = await packageUpdate(id, request.body);
 
         return response.status(result.status).json({ message: result.message });

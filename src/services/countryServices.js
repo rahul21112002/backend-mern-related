@@ -1,12 +1,24 @@
 import countryModel from "../models/countryModel.js";
 
+
+const normalizeName = (name) => name.replace(/\s+/g, "").trim().toLowerCase();
+
 const createCountry = async (data) => {
     try {
-        const existingCountry = await countryModel.findOne({ name: data.name });
-        if (existingCountry) {
-            return { message: "Country name already exists", status: 400 };
-        }
+        const normalizedName = normalizeName(data.name);
 
+        // Check for duplicates based on normalized name
+        const allProperties = await countryModel.find();
+        const exists = allProperties.some(
+            (prop) => normalizeName(prop.name) === normalizedName
+        );
+
+        if (exists) {
+            return {
+                message: "Country name already exists",
+                status: 409,
+            };
+        }
         const newCountry = new countryModel(data);
         await newCountry.save();
         return { message: "Country created Successfully", status: 200 };
@@ -33,31 +45,27 @@ const fetchCountry = async (id) => {
 
 const countryUpdate = async (id, data) => {
     try {
-        // 1. Fetch current package
         const existingCountry = await countryModel.findById(id);
         if (!existingCountry) {
-            // throw new Error("Package not found");
             return {
                 message: "country not found",
-                status: 404
-            }
-
+                status: 404,
+            };
         }
 
-        // 2. Check if name is changing and already exists in another package
-        if (data.name && data.name !== existingCountry.name) {
-            const nameExists = await countryModel.findOne({
-                name: data.name,
-                _id: { $ne: id }, // Exclude current package
-            });
+        // Normalize the new name
+        const normalizedName = normalizeName(data.name);
 
-            if (nameExists) {
-                //   throw new Error("Package name already exists");
-                return {
-                    message: "Country name already exists",
-                    status: 409
-                }
-            }
+        // Check for duplicate category name (excluding current id) with normalization
+        const duplicatecountry = await countryModel.findOne({
+            _id: { $ne: id },
+        }).lean();
+
+        if (duplicatecountry && normalizeName(duplicatecountry.name) === normalizedName) {
+            return {
+                message: "country name must be unique",
+                status: 409,
+            };
         }
 
         // 5. Perform the update

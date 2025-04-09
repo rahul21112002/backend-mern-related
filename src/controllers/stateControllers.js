@@ -21,6 +21,12 @@ const getState = async (req, res) => {
     try {
         const { id } = req.params;
 
+        if (id && !mongoose.Types.ObjectId.isValid(id)) {
+            return res
+                .status(400)
+                .json({ message: "Invalid state ID format" });
+        }
+
         const result = await fetchState(id);
 
         if (!result) {
@@ -45,6 +51,12 @@ const getState = async (req, res) => {
 const updateState = async (request, response) => {
     try {
         const { id } = request.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return response
+                .status(400)
+                .json({ message: "Invalid state ID format" });
+        }
         const result = await stateUpdate(id, request.body);
 
         return response.status(result.status).json({ message: result.message });

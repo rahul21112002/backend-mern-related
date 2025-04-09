@@ -21,6 +21,12 @@ const getCountry = async (req, res) => {
     try {
         const { id } = req.params;
 
+        if (id && !mongoose.Types.ObjectId.isValid(id)) {
+            return res
+                .status(400)
+                .json({ message: "Invalid Country ID format" });
+        }
+
         const result = await fetchCountry(id);
 
         if (!result) {
@@ -45,6 +51,12 @@ const getCountry = async (req, res) => {
 const updateCountry = async (request, response) => {
     try {
         const { id } = request.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return response
+                .status(400)
+                .json({ message: "Invalid country ID format" });
+        }
+
         const result = await countryUpdate(id, request.body);
 
         return response.status(result.status).json({ message: result.message });
