@@ -46,6 +46,8 @@ app.use("/api/paymentHistory", paymentHistoryRouter);
 app.use("/api/customproperty", customPropertiesRouter);
 app.use("/api/review", reviewRouter);
 
+export default app;
+
 
 app.listen(5000, () => {
   console.log(`Server started at http://localhost:5000`);

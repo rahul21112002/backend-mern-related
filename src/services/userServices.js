@@ -31,29 +31,31 @@ const createUser = async (userData) => {
       } else if (mobileExists) {
         return { message: "Mobile already exists", status: 409 };
       }
+    } else {
+      // Hash the password securely
+      const hashedPassword = await argon2.hash(userData.password);
+      const Newotp = generateOTP();
+
+      // Send OTP to email
+      await sendOTPEmail(userData.email, Newotp);
+
+      // Create and save the new user
+      const newUser = new userModel({
+        ...userData,
+        otp: Newotp,
+        password: hashedPassword,
+      });
+
+      const result = await newUser.save();
+
+      return {
+        message: "Registered Successfully. OTP sent to email.",
+        status: 200,
+        result,
+      };
     }
 
-    // Hash the password securely
-    const hashedPassword = await argon2.hash(userData.password);
-    const Newotp = generateOTP();
 
-    // Send OTP to email
-    await sendOTPEmail(userData.email, Newotp);
-
-    // Create and save the new user
-    const newUser = new userModel({
-      ...userData,
-      otp: Newotp,
-      password: hashedPassword,
-    });
-
-    const result = await newUser.save();
-
-    return {
-      message: "Registered Successfully. OTP sent to email.",
-      status: 201,
-      result,
-    };
   } catch (error) {
     console.error("Error creating user:", error);
     return {
@@ -86,7 +88,7 @@ const validateUser = async (email, password) => {
   }
 
   const jwtToken = generateToken(user);
-  return { jwtToken, status: 200 };
+  return { jwtToken, status: 200 , message: "Login Successful"};
 };
 
 const userlist = async (request) => {

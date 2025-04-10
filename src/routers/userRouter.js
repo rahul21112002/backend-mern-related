@@ -6,12 +6,14 @@ import {
   DeleteUser,
   getAllUsers,
   validateOTP,
+  staffMiddleware
 } from "../controllers/userController.js";
 import authMiddleware from "../middleware/auth.js";
 
+
 const userRouter = express.Router();
 
-userRouter.post("/register", registerUser);
+userRouter.post("/register", staffMiddleware, registerUser);
 userRouter.post("/login", loginUser);
 userRouter.put("/updateuser/:id", authMiddleware, UpdateUser);
 userRouter.delete("/deleteuser/:id", authMiddleware, DeleteUser);

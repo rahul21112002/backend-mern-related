@@ -1,13 +1,15 @@
-  // import { request, response } from "express";
-  import {
-    createUser,
-    validateUser,
-    userUpdate,
-    userDelete,
-    fetchUsers,
-    optvalidation,
-  } from "../services/userServices.js";
-  import mongoose from "mongoose";
+
+import {
+  createUser,
+  validateUser,
+  userUpdate,
+  userDelete,
+  fetchUsers,
+  optvalidation,
+} from "../services/userServices.js";
+import mongoose from "mongoose";
+import authMiddleware from "../middleware/auth.js";
+
 
   const registerUser = async (request, response) => {
     try {
@@ -21,6 +23,37 @@
   const loginUser = async (request, response) => {
     try {
       const { email, password } = request.body;
+
+
+
+const registerUser = async (request, response) => {
+  try {
+    // console.log("hiii", request.body);
+    const result = await createUser(request.body);
+
+    return response.status(result.status).json({
+      message: result.message,
+      result: result.result, // this will be `undefined` if user already exists, which is okay
+    });
+  } catch (err) {
+    response.send(err);
+  }
+};
+
+// middleware/staffMiddleware.js
+const staffMiddleware = (req, res, next) => {
+  if (req.body.roles === 'staff') {
+    console.log('Staff middleware executed');
+    return authMiddleware(req, res, next);
+  }
+  next();
+};
+
+
+
+const loginUser = async (request, response) => {
+  try {
+    const { email, password } = request.body;
 
       const result = await validateUser(email, password);
 
@@ -112,11 +145,40 @@
     }
   };
 
-  export {
-    registerUser,
-    loginUser,
-    UpdateUser,
-    DeleteUser,
-    getAllUsers,
-    validateOTP,
-  };
+ 
+    const result = await userDelete(id);
+    response.status(200).json(result);
+  } catch (error) {
+    response.status(500).json({
+      message: "Error deleting user",
+      error: error.message,
+    });
+  }
+};
+
+const validateOTP = async (request, response) => {
+  try {
+    const { email, otp } = request.body;
+
+    const result = await optvalidation(email, otp);
+
+    // Validate OTP logic here
+
+    return response.status(200).json({ message: result.message, status: result.status });
+  } catch (error) {
+    return response.status(500).json({
+      message: "Error validating OTP",
+      error: error.message,
+    });
+  }
+};
+
+export {
+  registerUser,
+  loginUser,
+  UpdateUser,
+  DeleteUser,
+  getAllUsers,
+  validateOTP,
+  staffMiddleware,
+};
