@@ -1,4 +1,5 @@
 import cityModel from "../models/cityModel.js";
+import PostModel from "../models/postModel.js"; // Adjust the import based on your project structure
 
 
 const normalizeName = (name) => name.replace(/\s+/g, "").trim().toLowerCase();
@@ -95,20 +96,50 @@ const cityUpdate = async (id, data) => {
 
 
 
+// const cityDelete = async (id) => {
+//     try {
+//         const result = await cityModel.deleteOne({ _id: id });
+
+//         if (result.deletedCount === 0) {
+//             //   throw new Error("User not found");
+//             return { message: "City not found" };
+//         }
+
+//         return { message: "City deleted successfully" };
+//     } catch (error) {
+//         throw new Error("Failed to delete City");
+//     }
+// };
+
+
+
+
 const cityDelete = async (id) => {
     try {
-        const result = await cityModel.deleteOne({ _id: id });
-
-        if (result.deletedCount === 0) {
-            //   throw new Error("User not found");
-            return { message: "City not found" };
-        }
-
-        return { message: "City deleted successfully" };
+      const dependencies = [];
+  
+      const postExists = await PostModel.findOne({ "location.city": id }); // 🔁 Change 'PostModel' and field name if needed
+      if (postExists) dependencies.push("Post");
+  
+      if (dependencies.length > 0) {
+        return {
+          success: false,
+          message: `City cannot be deleted. It is referenced in: ${dependencies.join(", ")}.`,
+          status: 400,
+        };
+      }
+  
+      const result = await cityModel.deleteOne({ _id: id });
+  
+      if (result.deletedCount === 0) {
+        return { success: false, message: "City not found", status: 404 };
+      }
+  
+      return { success: true, message: "City deleted successfully", status: 200 };
     } catch (error) {
-        throw new Error("Failed to delete City");
+      throw new Error("Failed to delete City: " + error.message);
     }
-};
-
+  };
+  
 
 export { createCity, fetchCity, cityDelete, cityUpdate };

@@ -53,24 +53,37 @@ export const updatePostController = async (req, res) => {
 
   try {
     const post = await updatePostService(id, updatedData);
-    res.status(200).json({ success: true, message: "Post updated successfully",});
+    res
+      .status(200)
+      .json({ success: true, message: "Post updated successfully" });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
   }
 };
 
 export const deletePostController = async (req, res) => {
-  const { id } = req.params;
-
   try {
-    const deletedPost = await deletePostService(id);
-    res
-      .status(200)
-      .json({
-        success: true,
-        message: "Post deleted successfully",
+    const postId = req.params.id;
+
+    const result = await deletePostService(postId);
+
+    // If the service returned a custom status, send that
+    if (result?.status && result.status !== 200) {
+      return res.status(result.status).json({
+        success: false,
+        message: result.message,
       });
+    }
+
+    // Otherwise, post was deleted successfully
+    return res.status(200).json({
+      success: true,
+      message: result.message || "Post deleted successfully",
+    });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Something went wrong",
+    });
   }
 };

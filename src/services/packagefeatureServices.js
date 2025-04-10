@@ -1,4 +1,5 @@
 import featureModel from "../models/package_featuresModel.js";
+import PackageSchemaModel from "../models/packageModel.js";
 
 import fs from "fs";
 import path from "path";
@@ -58,27 +59,6 @@ const getFeatures = async (id) => {
   const features = await featureModel.find();
   return features.length > 0 ? features : null;
 };
-
-// const featureUpdate = async (id, data) => {
-//   try {
-//     const result = await featureModel.findOneAndUpdate(
-//       { _id: id },
-//       { $set: data },
-//       { new: true }
-//     );
-
-//     if (!result) {
-//       return { message: "feature not found", status: 404 };
-//     }
-
-//     return { message: "feature updated successfully", status: 200 };
-//   } catch (error) {
-
-//     return { message: "Error updating feature", status: 500, error: error.message };
-//   }
-// };
-
-
 const featureUpdate = async (id, data, file) => {
   try {
     // 1. Fetch current feature
@@ -169,20 +149,50 @@ const featureUpdate = async (id, data, file) => {
   }
 };
 
+// const featureDelete = async (id) => {
+//   try {
+//     const result = await featureModel.deleteOne({ _id: id });
+
+//     if (result.deletedCount === 0) {
+//       //   throw new Error("feature not found");
+//       return { message: "feature not found" };
+//     }
+
+//     return { message: "feature deleted successfully" };
+//   } catch (error) {
+//     throw new Error("Failed to delete feature");
+//   }
+// };
+
 const featureDelete = async (id) => {
   try {
-    const result = await featureModel.deleteOne({ _id: id });
+      // Check if any Packages exist for this packagefeatures
+      const linkedPackages = await PackageSchemaModel.findOne({ features: id });
 
-    if (result.deletedCount === 0) {
-      //   throw new Error("feature not found");
-      return { message: "feature not found" };
-    }
+      if (linkedPackages) {
+          return {
+              message: "Cannot delete packagefeatures. Packages are linked to this packagefeatures.",
+              status: 400,
+          };
+      }
 
-    return { message: "feature deleted successfully" };
+      // Proceed to delete
+      const result = await featureModel.deleteOne({ _id: id });
+
+      if (result.deletedCount === 0) {
+          return { message: "packagefeatures not found", status: 404 };
+      }
+
+      return { message: "packagefeatures deleted successfully", status: 200 };
   } catch (error) {
-    throw new Error("Failed to delete feature");
+      return {
+          message: "Failed to delete packagefeatures",
+          status: 500,
+          error: error.message,
+      };
   }
 };
+
 
 
 export {

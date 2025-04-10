@@ -13,7 +13,7 @@ export const generateToken = (user) => {
     email: user.email,
     roles: user.roles,
   };
-  return jwt.sign(payload, SECRET_KEY, { expiresIn: "1h" });
+  return jwt.sign(payload, SECRET_KEY, { expiresIn: "24h" });
 };
 
 export const verifyToken = (token) => {

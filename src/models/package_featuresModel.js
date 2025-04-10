@@ -40,7 +40,7 @@ const Package_featuresSchema = new mongoose.Schema(
 ); // automatically manages createdAt and updatedAt
 
 const Package_featuresSchemaModel = mongoose.model(
-  "Package_features",
+  "Package_features_table",
   Package_featuresSchema
 );
 

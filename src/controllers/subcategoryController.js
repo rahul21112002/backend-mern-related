@@ -56,12 +56,27 @@ export const updateSubcategory = async (req, res) => {
   }
 };
 
+// export const deleteSubcategory = async (req, res) => {
+//   try {
+//     const result = await SubcategoryService.deleteSubcategory(req.params.id);
+//     if (!result)
+//       return res.status(404).json({ message: "Subcategory not found" });
+//     res.status(200).json({ message: "Subcategory deleted successfully" });
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// };
+
 export const deleteSubcategory = async (req, res) => {
   try {
     const result = await SubcategoryService.deleteSubcategory(req.params.id);
-    if (!result)
-      return res.status(404).json({ message: "Subcategory not found" });
-    res.status(200).json({ message: "Subcategory deleted successfully" });
+
+    if (result?.status && result?.message) {
+      return res.status(result.status).json({ message: result.message });
+    }
+
+    // Fallback if service doesn't return status/message (just in case)
+    return res.status(500).json({ message: "Unexpected error occurred" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

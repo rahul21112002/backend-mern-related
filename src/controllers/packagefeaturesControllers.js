@@ -1,12 +1,13 @@
 import {
-  featureCreate, getFeatures, featureDelete, featureUpdate
+  featureCreate,
+  getFeatures,
+  featureDelete,
+  featureUpdate,
 } from "../services/packagefeatureServices.js";
 import featureModel from "../models/package_featuresModel.js";
 import fs from "fs";
 import path from "path";
 import mongoose from "mongoose";
-
-
 
 const createFeature = async (req, res) => {
   try {
@@ -50,15 +51,12 @@ const createFeature = async (req, res) => {
   }
 };
 
-
 const fetchFeatures = async (req, res) => {
   try {
     const { id } = req.params;
 
     if (id && !mongoose.Types.ObjectId.isValid(id)) {
-      return res
-        .status(400)
-        .json({ message: "Invalid Feature ID format" });
+      return res.status(400).json({ message: "Invalid Feature ID format" });
     }
 
     const result = await getFeatures(id);
@@ -70,7 +68,9 @@ const fetchFeatures = async (req, res) => {
     }
 
     res.status(200).json({
-      message: id ? "Feature fetched successfully" : "Features fetched successfully",
+      message: id
+        ? "Feature fetched successfully"
+        : "Features fetched successfully",
       data: result,
     });
   } catch (error) {
@@ -100,16 +100,36 @@ const updateFeatures = async (request, response) => {
   }
 };
 
+// const deleteFeatures = async (request, response) => {
+//   try {
+//     const { id } = request.params;
+
+//     if (!mongoose.Types.ObjectId.isValid(id)) {
+//       return response.status(400).json({ message: "Invalid feature ID format" });
+//     }
+
+//     const result = await featureDelete(id);
+//     response.status(200).json(result);
+//   } catch (error) {
+//     response.status(500).json({
+//       message: "Error deleting feature",
+//       error: error.message,
+//     });
+//   }
+// };
+
 const deleteFeatures = async (request, response) => {
   try {
     const { id } = request.params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return response.status(400).json({ message: "Invalid feature ID format" });
+      return response
+        .status(400)
+        .json({ message: "Invalid feature ID format" });
     }
 
     const result = await featureDelete(id);
-    response.status(200).json(result);
+    return response.status(result.status).json(result);
   } catch (error) {
     response.status(500).json({
       message: "Error deleting feature",
@@ -118,10 +138,4 @@ const deleteFeatures = async (request, response) => {
   }
 };
 
-
-export {
-  createFeature,
-  fetchFeatures,
-  deleteFeatures,
-  updateFeatures
-};
+export { createFeature, fetchFeatures, deleteFeatures, updateFeatures };

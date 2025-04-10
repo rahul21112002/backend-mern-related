@@ -1,23 +1,18 @@
-import express, { response } from "express";
+import express from "express";
 import cors from "cors";
 import DBconnection from "./src/config/db.js";
 import userRouter from "./src/routers/userRouter.js";
 import PostRoutes from "./src/routers/postRouter.js";
 import categoryRoutes from "./src/routers/categoryRouter.js";
 import subcategoryRoutes from "./src/routers/subcategoryRouter.js";
-import package_featuresRouter from "./src/routers/package_featureRoutes.js";
 import packageRouter from "./src/routers/packageRoutes.js";
-import countryRouter from "./src/routers/countryRoutes.js";
 import stateRouter from "./src/routers/stateRoutes.js";
-import districtRouter from "./src/routers/districtRoutes.js";
 import contact_reportsRouter from "./src/routers/contact_reportsRouter.js";
 import advertisement_addonsRouter from "./src/routers/advertisement_addonsRouter.js";
 import subscribersRouter from "./src/routers/subscribersRouter.js";
 import paymentHistoryRouter from "./src/routers/paymentHistoryRouter.js";
 import package_featuresRouter from './src/routers/package_featureRoutes.js';
-import packageRouter from './src/routers/packageRoutes.js';
 import countryRouter from './src/routers/countryRoutes.js';
-import stateRouter from './src/routers/stateRoutes.js';
 import cityRouter from './src/routers/cityRoutes.js';
 import customPropertiesRouter from './src/routers/customePropertyRoutes.js';
 import reviewRouter from './src/routers/reviewRoutes.js';
@@ -32,18 +27,12 @@ app.use(cors());
 DBconnection();
 
 app.use("/api/users", userRouter);
-// app.use(productRouter)
-app.use(package_featuresRouter);
 app.use("/images", express.static("public/images"));
-app.use("/api/packages", packageRouter);
-app.use("/api/country", countryRouter);
-app.use("/api/state", stateRouter);
-// app.use(districtRouter);
-app.use(package_featuresRouter)
+app.use("/api/package_features", package_featuresRouter)
 app.use('/images', express.static('public/images'));
-app.use(packageRouter)
-app.use(countryRouter)
-app.use(stateRouter)
+app.use("/api/packages", packageRouter)
+app.use("/api/country", countryRouter)
+app.use("/api/state",stateRouter)
 app.use("/api/city", cityRouter)
 
 

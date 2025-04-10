@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const StateSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
-    countryId: { type: mongoose.Schema.Types.ObjectId, ref: "country" },
+    countryId: { type: mongoose.Schema.Types.ObjectId, ref: "country_table" },
     metadata: {
       title: { type: String, required: false },
       description: { type: String, required: false },

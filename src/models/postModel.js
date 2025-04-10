@@ -6,7 +6,7 @@ const PostSchema = new mongoose.Schema({
     required: true,
     ref: "users_table",
   },
-  title: { type: String, required: true },
+  title: { type: String, required: true, unique: true },
   description: { type: String, required: true },
 
   category: {

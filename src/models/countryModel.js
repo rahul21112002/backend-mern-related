@@ -14,6 +14,6 @@ const CountrySchema = new mongoose.Schema(
   }
 );
 
-const countryModel = mongoose.model("country", CountrySchema);
+const countryModel = mongoose.model("country_table", CountrySchema);
 
 export default countryModel;

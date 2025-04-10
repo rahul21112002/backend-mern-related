@@ -3,57 +3,15 @@ import userModel from "../models/userModel.js";
 import argon2 from "argon2";
 
 import { generateToken, sendOTPEmail } from "../utils/jwtUtils.js";
+import ContactReportModel from "../models/contact_reportsModel.js";
+import PaymentHistoryModel from "../models/paymentHistoryModel.js";
+import PostModel from "../models/postModel.js";
+import ReviewModel from "../models/reviewModel.js";
+
 
 const generateOTP = () => {
   return Math.floor(1000 + Math.random() * 9000).toString();
 };
-
-// const createUser = async (userData) => {
-//   try {
-//     // Check if email or mobile already exists using one DB query
-//     const existingUser = await userModel.findOne({
-//       $or: [{ email: userData.email }, { mobile: userData.mobile }],
-//     });
-
-//     if (existingUser) {
-//       const emailExists = existingUser.email === userData.email;
-//       const mobileExists = existingUser.mobile === userData.mobile;
-
-//       if (emailExists && mobileExists) {
-//         return { message: "Email and Mobile already exist", status: 409 };
-//       } else if (emailExists) {
-//         return { message: "Email already exists", status: 409 };
-//       } else if (mobileExists) {
-//         return { message: "Mobile already exists", status: 409 };
-//       }
-//     }
-
-//     // Hash the password securely
-//     const hashedPassword = await argon2.hash(userData.password);
-//     const Newotp = generateOTP();
-//     // Create and save the new user
-//     const newUser = new userModel({
-//       ...userData,
-//       otp: Newotp,
-//       password: hashedPassword,
-//     });
-
-//     const result = await newUser.save();
-
-//     return {
-//       message: "Registered Successfully",
-//       status: 201,
-//       result,
-//     };
-//   } catch (error) {
-//     console.error("Error creating user:", error);
-//     return {
-//       message: "Internal Server Error",
-//       status: 500,
-//       error: error.message,
-//     };
-//   }
-// };
 
 const createUser = async (userData) => {
   try {
@@ -240,18 +198,85 @@ const userUpdate = async (id, data) => {
   }
 };
 
+// const userDelete = async (id) => {
+//   try {
+//     const result = await userModel.deleteOne({ _id: id });
+
+//     if (result.deletedCount === 0) {
+//       //   throw new Error("User not found");
+//       return { message: "User not found" };
+//     }
+
+//     return { message: "User deleted successfully" };
+//   } catch (error) {
+//     throw new Error("Failed to delete user");
+//   }
+// };
+
+// const userDelete = async (id) => {
+//   try {
+//     // Check if the user is referenced in other collections
+//     const contactExists = await ContactReportModel.findOne({ userId: id });
+//     const paymentExists = await PaymentHistoryModel.findOne({ userId: id });
+//     const postExists = await PostModel.findOne({ userId: id });
+//     const reviewExists = await ReviewModel.findOne({ userId: id });
+
+//     if (contactExists || paymentExists || postExists || reviewExists) {
+//       return {
+//         message:
+//           "User cannot be deleted. Contact reports, payments, posts or reviews may exist in other collections.",
+//         status: 400,
+//       };
+//     }
+
+//     // Proceed to delete if no references found
+//     const result = await userModel.deleteOne({ _id: id });
+
+//     if (result.deletedCount === 0) {
+//       return { message: "User not found", status: 404 };
+//     }
+
+//     return { message: "User deleted successfully", status: 200 };
+//   } catch (error) {
+//     throw new Error("Failed to delete user");
+//   }
+// };
+
+
+
 const userDelete = async (id) => {
   try {
+    const dependencies = [];
+
+    const contactExists = await ContactReportModel.findOne({ userId: id });
+    if (contactExists) dependencies.push("ContactReport");
+
+    const paymentExists = await PaymentHistoryModel.findOne({ userId: id });
+    if (paymentExists) dependencies.push("PaymentHistory");
+
+    const postExists = await PostModel.findOne({ userId: id });
+    if (postExists) dependencies.push("Post");
+
+    const reviewExists = await ReviewModel.findOne({ userId: id });
+    if (reviewExists) dependencies.push("Review");
+
+    if (dependencies.length > 0) {
+      return {
+        success: false,
+        message: `User cannot be deleted. It is referenced in: ${dependencies.join(", ")}.`,
+        status: 400,
+      };
+    }
+
     const result = await userModel.deleteOne({ _id: id });
 
     if (result.deletedCount === 0) {
-      //   throw new Error("User not found");
-      return { message: "User not found" };
+      return { success: false, message: "User not found", status: 404 };
     }
 
-    return { message: "User deleted successfully" };
+    return { success: true, message: "User deleted successfully", status: 200 };
   } catch (error) {
-    throw new Error("Failed to delete user");
+    throw new Error("Failed to delete user: " + error.message);
   }
 };
 
