@@ -14,7 +14,7 @@ const postPackage = async (request, response) => {
 const fetchPackage = async (req, res) => {
     try {
         const { id } = req.params;
-        if (!mongoose.Types.ObjectId.isValid(id)) {
+        if (id && !mongoose.Types.ObjectId.isValid(id)) {
             return res
                 .status(400)
                 .json({ message: "Invalid package ID format" });

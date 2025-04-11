@@ -5,13 +5,51 @@ import {
   updatePostService,
   deletePostService,
 } from "../services/postService.js";
+import fs from "fs";
+import path from "path";
+import PostModel from "../models/postModel.js";
 
 export const createPostController = async (req, res) => {
   try {
     const postData = req.body;
+    // console.log("req.body:", req.body); // Log the incoming post data
+    const result = await createPostService(postData);
+    console.log("Post created:", result); // Log the created post
+
+
+    const files = req.files;
+    if (result && files && files.length > 0) {
+      const attachments = [];
+
+      for (const file of files) {
+        const ext = path.extname(file.originalname);
+        const base = path.basename(file.originalname, ext);
+        const filename = `${Date.now()}_${base}${ext}`;
+        const filePath = path.join("public", "images", filename);
+
+        // Make sure folder exists
+        const dirPath = path.dirname(filePath);
+        if (!fs.existsSync(dirPath)) {
+          fs.mkdirSync(dirPath, { recursive: true });
+        }
+
+        // Save file to disk
+        fs.writeFileSync(filePath, file.buffer);
+
+        // Store relative path for DB
+        attachments.push(`/images/${filename}`);
+      }
+
+      // Update DB with all file paths (assuming it's an array field)
+      await PostModel.findByIdAndUpdate(result._id, {
+        media: attachments, // Use a plural field if multiple
+      });
+
+      result.media = attachments;
+    }
+
 
     // Call the service which handles DB logic
-    const result = await createPostService(postData);
 
     res.status(201).json({
       success: true,
@@ -52,7 +90,7 @@ export const updatePostController = async (req, res) => {
   const updatedData = req.body;
 
   try {
-    const post = await updatePostService(id, updatedData);
+    const post = await updatePostService(id, updatedData, req.files);
     res
       .status(200)
       .json({ success: true, message: "Post updated successfully" });

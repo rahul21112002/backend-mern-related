@@ -37,7 +37,7 @@ const createUser = async (userData) => {
       const Newotp = generateOTP();
 
       // Send OTP to email
-      await sendOTPEmail(userData.email, Newotp);
+      // await sendOTPEmail(userData.email, Newotp);
 
       // Create and save the new user
       const newUser = new userModel({
@@ -47,6 +47,10 @@ const createUser = async (userData) => {
       });
 
       const result = await newUser.save();
+      if (result) {
+        // Send OTP to email
+        await sendOTPEmail(userData.email, Newotp);
+      }
 
       return {
         message: "Registered Successfully. OTP sent to email.",
@@ -88,7 +92,7 @@ const validateUser = async (email, password) => {
   }
 
   const jwtToken = generateToken(user);
-  return { jwtToken, status: 200 , message: "Login Successful"};
+  return { jwtToken, status: 200, message: "Login Successful" };
 };
 
 const userlist = async (request) => {

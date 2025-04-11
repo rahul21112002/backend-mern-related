@@ -16,7 +16,7 @@ const createFeature = async (req, res) => {
 
     // Create DB record
     const result = await featureCreate(req.body);
-
+    console.log("file", file); // Log the result of feature creation
     // If DB record saved successfully, write file and update attachment
     if (result.status === 201 && file) {
       const ext = path.extname(file.originalname);

@@ -73,11 +73,18 @@ const PostSchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now, required: true },
 
   customFields: {
-    type: Map,
-    of: mongoose.Schema.Types.Mixed,
+    type: Object,
     default: {},
     required: true,
   },
+
+  // customFields: {
+  //   type: Map,
+  //   of: mongoose.Schema.Types.Mixed,
+  //   default: {},
+  //   required: true,
+  // },
+  
   metadata: {
     title: { type: String, required: false },
     description: { type: String, required: false },

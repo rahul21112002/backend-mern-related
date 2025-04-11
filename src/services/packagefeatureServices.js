@@ -166,30 +166,39 @@ const featureUpdate = async (id, data, file) => {
 
 const featureDelete = async (id) => {
   try {
-      // Check if any Packages exist for this packagefeatures
-      const linkedPackages = await PackageSchemaModel.findOne({ features: id });
+    // Check if any Packages exist for this packagefeatures
+    const linkedPackages = await PackageSchemaModel.findOne({ features: id });
 
-      if (linkedPackages) {
-          return {
-              message: "Cannot delete packagefeatures. Packages are linked to this packagefeatures.",
-              status: 400,
-          };
-      }
-
-      // Proceed to delete
-      const result = await featureModel.deleteOne({ _id: id });
-
-      if (result.deletedCount === 0) {
-          return { message: "packagefeatures not found", status: 404 };
-      }
-
-      return { message: "packagefeatures deleted successfully", status: 200 };
-  } catch (error) {
+    if (linkedPackages) {
       return {
-          message: "Failed to delete packagefeatures",
-          status: 500,
-          error: error.message,
+        message: "Cannot delete packagefeatures. Packages are linked to this packagefeatures.",
+        status: 400,
       };
+    }
+    const existingFeature = await featureModel.findById(id);
+    if (existingFeature) {
+      // If the feature has an attachment, delete it from the filesystem
+      if (existingFeature.attachment) {
+        const filePath = path.join("public", existingFeature.attachment);
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+        }
+      }
+    }
+    // Proceed to delete
+    const result = await featureModel.deleteOne({ _id: id });
+
+    if (result.deletedCount === 0) {
+      return { message: "packagefeatures not found", status: 404 };
+    }
+
+    return { message: "packagefeatures deleted successfully", status: 200 };
+  } catch (error) {
+    return {
+      message: "Failed to delete packagefeatures",
+      status: 500,
+      error: error.message,
+    };
   }
 };
 
