@@ -11,21 +11,6 @@ import mongoose from "mongoose";
 import authMiddleware from "../middleware/auth.js";
 
 
-  const registerUser = async (request, response) => {
-    try {
-      const result = await createUser(request.body);
-      return response.send(result);
-    } catch (err) {
-      response.send(err);
-    }
-  };
-
-  const loginUser = async (request, response) => {
-    try {
-      const { email, password } = request.body;
-
-
-
 const registerUser = async (request, response) => {
   try {
     // console.log("hiii", request.body);
@@ -55,97 +40,69 @@ const loginUser = async (request, response) => {
   try {
     const { email, password } = request.body;
 
-      const result = await validateUser(email, password);
+    const result = await validateUser(email, password);
 
-      if (result.status !== 200) {
-        return response.status(result.status).json({ message: result.message });
-      }
-
-      return response.status(200).json({
-        message: "Login successful",
-        token: result.jwtToken,
-      });
-    } catch (error) {
-      return response.status(500).json({
-        message: "Login failed",
-        error: error.message || error,
-      });
-    }
-  };
-
-  const getAllUsers = async (req, res) => {
-    try {
-      const { id } = req.params;
-
-      const result = await fetchUsers(id);
-
-      if (!result) {
-        return res
-          .status(404)
-          .json({ message: id ? "User not found" : "No users found" });
-      }
-
-      res.status(200).json({
-        message: id ? "User fetched successfully" : "Users fetched successfully",
-        data: result,
-      });
-    } catch (error) {
-      console.error("Error fetching users:", error);
-      res.status(500).json({
-        message: "Internal Server Error",
-        error: error.message,
-      });
-    }
-  };
-  const UpdateUser = async (request, response) => {
-    try {
-      const { id } = request.params;
-      const result = await userUpdate(id, request.body);
-
+    if (result.status !== 200) {
       return response.status(result.status).json({ message: result.message });
-    } catch (error) {
-      return response
-        .status(500)
-        .json({ message: "Error updating user", error: error.message });
     }
-  };
 
-  const DeleteUser = async (request, response) => {
-    try {
-      const { id } = request.params;
+    return response.status(200).json({
+      message: "Login successful",
+      token: result.jwtToken,
+    });
+  } catch (error) {
+    return response.status(500).json({
+      message: "Login failed",
+      error: error.message || error,
+    });
+  }
+};
 
-      if (!mongoose.Types.ObjectId.isValid(id)) {
-        return response.status(400).json({ message: "Invalid user ID format" });
-      }
+const getAllUsers = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-      const result = await userDelete(id);
-      response.status(200).json(result);
-    } catch (error) {
-      response.status(500).json({
-        message: "Error deleting user",
-        error: error.message,
-      });
+    const result = await fetchUsers(id);
+
+    if (!result) {
+      return res
+        .status(404)
+        .json({ message: id ? "User not found" : "No users found" });
     }
-  };
 
-  const validateOTP = async (request, response) => {
-    try {
-      const { email, otp } = request.body;
+    res.status(200).json({
+      message: id ? "User fetched successfully" : "Users fetched successfully",
+      data: result,
+    });
+  } catch (error) {
+    console.error("Error fetching users:", error);
+    res.status(500).json({
+      message: "Internal Server Error",
+      error: error.message,
+    });
+  }
+};
+const UpdateUser = async (request, response) => {
+  try {
+    const { id } = request.params;
+    const result = await userUpdate(id, request.body);
 
-      const result = await optvalidation(email, otp);
+    return response.status(result.status).json({ message: result.message });
+  } catch (error) {
+    return response
+      .status(500)
+      .json({ message: "Error updating user", error: error.message });
+  }
+};
 
-      // Validate OTP logic here
+const DeleteUser = async (request, response) => {
+  try {
+    const { id } = request.params;
 
-      return response.status(200).json({ message: result.message, status: result.status });
-    } catch (error) {
-      return response.status(500).json({
-        message: "Error validating OTP",
-        error: error.message,
-      });
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return response.status(400).json({ message: "Invalid user ID format" });
     }
-  };
 
- 
     const result = await userDelete(id);
     response.status(200).json(result);
   } catch (error) {
@@ -155,6 +112,7 @@ const loginUser = async (request, response) => {
     });
   }
 };
+
 
 const validateOTP = async (request, response) => {
   try {
@@ -181,4 +139,4 @@ export {
   getAllUsers,
   validateOTP,
   staffMiddleware,
-};
+}
