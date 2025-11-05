@@ -24,7 +24,7 @@ export const verifyToken = (token) => {
   }
 };
 
- const transporter = nodemailer.createTransport({
+const transporter = nodemailer.createTransport({
   service: "gmail", // or your preferred provider
   auth: {
     user: process.env.EMAIL, // replace with your email
@@ -38,6 +38,17 @@ export const sendOTPEmail = async (to, otp) => {
     to,
     subject: "Your OTP for Ondesi Registration",
     text: `Your OTP code is: ${otp}`,
+  };
+
+  await transporter.sendMail(mailOptions);
+};
+
+export const sendForgotPasswordEmail = async (to, otp) => {
+  const mailOptions = {
+    from: process.env.EMAIL,
+    to,
+    subject: "Reset Your Password - Ondesi",
+    text: `Hello,\n\nHere is your OTP to reset your password: ${otp}. It will expire in 1 minutes.\n\nIf you didn’t request this, please ignore the message.`,
   };
 
   await transporter.sendMail(mailOptions);

@@ -2,12 +2,15 @@ import userModel from "../models/userModel.js";
 // import jwt from "jsonwebtoken";
 import argon2 from "argon2";
 
-import { generateToken, sendOTPEmail } from "../utils/jwtUtils.js";
+import {
+  generateToken,
+  sendOTPEmail,
+  sendForgotPasswordEmail,
+} from "../utils/jwtUtils.js";
 import ContactReportModel from "../models/contact_reportsModel.js";
 import PaymentHistoryModel from "../models/paymentHistoryModel.js";
 import PostModel from "../models/postModel.js";
 import ReviewModel from "../models/reviewModel.js";
-
 
 const generateOTP = () => {
   return Math.floor(1000 + Math.random() * 9000).toString();
@@ -58,8 +61,6 @@ const createUser = async (userData) => {
         result,
       };
     }
-
-
   } catch (error) {
     console.error("Error creating user:", error);
     return {
@@ -203,53 +204,6 @@ const userUpdate = async (id, data) => {
     throw new Error(error.message || "Failed to update user");
   }
 };
-
-// const userDelete = async (id) => {
-//   try {
-//     const result = await userModel.deleteOne({ _id: id });
-
-//     if (result.deletedCount === 0) {
-//       //   throw new Error("User not found");
-//       return { message: "User not found" };
-//     }
-
-//     return { message: "User deleted successfully" };
-//   } catch (error) {
-//     throw new Error("Failed to delete user");
-//   }
-// };
-
-// const userDelete = async (id) => {
-//   try {
-//     // Check if the user is referenced in other collections
-//     const contactExists = await ContactReportModel.findOne({ userId: id });
-//     const paymentExists = await PaymentHistoryModel.findOne({ userId: id });
-//     const postExists = await PostModel.findOne({ userId: id });
-//     const reviewExists = await ReviewModel.findOne({ userId: id });
-
-//     if (contactExists || paymentExists || postExists || reviewExists) {
-//       return {
-//         message:
-//           "User cannot be deleted. Contact reports, payments, posts or reviews may exist in other collections.",
-//         status: 400,
-//       };
-//     }
-
-//     // Proceed to delete if no references found
-//     const result = await userModel.deleteOne({ _id: id });
-
-//     if (result.deletedCount === 0) {
-//       return { message: "User not found", status: 404 };
-//     }
-
-//     return { message: "User deleted successfully", status: 200 };
-//   } catch (error) {
-//     throw new Error("Failed to delete user");
-//   }
-// };
-
-
-
 const userDelete = async (id) => {
   try {
     const dependencies = [];
@@ -269,7 +223,9 @@ const userDelete = async (id) => {
     if (dependencies.length > 0) {
       return {
         success: false,
-        message: `User cannot be deleted. It is referenced in: ${dependencies.join(", ")}.`,
+        message: `User cannot be deleted. It is referenced in: ${dependencies.join(
+          ", "
+        )}.`,
         status: 400,
       };
     }
@@ -309,6 +265,60 @@ const optvalidation = async (email, otp) => {
   }
 };
 
+const forgotPassword = async (email) => {
+  try {
+    const user = await userModel.findOne({ email });
+
+    if (!user) {
+      return { status: 404, message: "User is not registered with this email" };
+    }
+
+    // Generate new OTP
+    const otp = generateOTP();
+
+    // Replace old registration OTP with this new one
+    user.otp = otp;
+
+    // Set expiry to 1 minute for testing
+    user.otpExpiresIn = Date.now() + 1 * 60 * 1000;
+
+    await user.save();
+
+    // Send OTP using a separate email template
+    await sendForgotPasswordEmail(email, otp);
+
+    return { status: 200, message: "OTP sent to your email" };
+  } catch (error) {
+    console.error("Error in forgotPassword service:", error);
+    throw new Error("Error in forgotPassword service");
+  }
+};
+
+const updatePassword = async (email, newPassword) => {
+  try {
+    const user = await userModel.findOne({ email });
+
+    if (!user) {
+      return {
+        status: 404,
+        message: "No registered user found for this email",
+      };
+    }
+
+    // Hash the new password using argon2
+    const hashedPassword = await argon2.hash(newPassword);
+
+    // Update the password in the user document
+    user.password = hashedPassword;
+    await user.save();
+
+    return { status: 200, message: "Password updated successfully" };
+  } catch (error) {
+    console.error("Error in updatePassword service:", error);
+    throw new Error("Error in updatePassword service");
+  }
+};
+
 export {
   createUser,
   validateUser,
@@ -318,4 +328,6 @@ export {
   userDelete,
   fetchUsers,
   optvalidation,
+  forgotPassword,
+  updatePassword,
 };

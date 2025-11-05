@@ -1,4 +1,3 @@
-
 import {
   createUser,
   validateUser,
@@ -6,10 +5,11 @@ import {
   userDelete,
   fetchUsers,
   optvalidation,
+  forgotPassword,
+  updatePassword,
 } from "../services/userServices.js";
 import mongoose from "mongoose";
 import authMiddleware from "../middleware/auth.js";
-
 
 const registerUser = async (request, response) => {
   try {
@@ -27,14 +27,12 @@ const registerUser = async (request, response) => {
 
 // middleware/staffMiddleware.js
 const staffMiddleware = (req, res, next) => {
-  if (req.body.roles === 'staff') {
-    console.log('Staff middleware executed');
+  if (req.body.roles === "staff") {
+    console.log("Staff middleware executed");
     return authMiddleware(req, res, next);
   }
   next();
 };
-
-
 
 const loginUser = async (request, response) => {
   try {
@@ -113,7 +111,6 @@ const DeleteUser = async (request, response) => {
   }
 };
 
-
 const validateOTP = async (request, response) => {
   try {
     const { email, otp } = request.body;
@@ -122,10 +119,47 @@ const validateOTP = async (request, response) => {
 
     // Validate OTP logic here
 
-    return response.status(200).json({ message: result.message, status: result.status });
+    return response
+      .status(200)
+      .json({ message: result.message, status: result.status });
   } catch (error) {
     return response.status(500).json({
       message: "Error validating OTP",
+      error: error.message,
+    });
+  }
+};
+
+const forgot_Password = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    const result = await forgotPassword(email);
+
+    return res.status(result.status).json({
+      message: result.message,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Error in Forgot Password",
+      error: error.message,
+    });
+  }
+};
+
+// Update Password Controller
+const update_Password = async (req, res) => {
+  try {
+    const { email, newPassword } = req.body;
+
+    const result = await updatePassword(email, newPassword);
+
+    return res.status(result.status).json({
+      message: result.message,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Error updating password",
       error: error.message,
     });
   }
@@ -139,4 +173,6 @@ export {
   getAllUsers,
   validateOTP,
   staffMiddleware,
-}
+  forgot_Password,
+  update_Password,
+};
